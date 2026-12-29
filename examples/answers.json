@@ -1,0 +1,17 @@
+{
+  "snapshot": "26f478f5d49ce2af513f",
+  "checks": {
+    "pickoss-demo/comic-index": {
+      "verdict": "fail",
+      "gap": "Opens archives in an external reader."
+    },
+    "pickoss-demo/page-viewer": {
+      "proof": [
+        "D",
+        "L1",
+        "L2"
+      ],
+      "why": "Reads both archive types on Windows and offers a two-page view."
+    }
+  }
+}

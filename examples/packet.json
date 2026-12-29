@@ -1,0 +1,65 @@
+{
+  "status": "ok",
+  "errors": [],
+  "incomplete": [],
+  "queries": [],
+  "as_of": null,
+  "total": 2,
+  "readmes_attempted": 2,
+  "readmes_unavailable": 0,
+  "schema": 1,
+  "must": [
+    "Windows desktop reader",
+    "Open CBZ and CBR",
+    "Display two pages side by side"
+  ],
+  "terms": [
+    "windows",
+    "cbz|cbr",
+    "two pages|facing pages"
+  ],
+  "minimum": 0,
+  "candidates": [
+    {
+      "repo": "pickoss-demo/comic-index",
+      "stars": 0,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": [],
+      "conflicting_mentions": [],
+      "url": "https://github.com/pickoss-demo/comic-index",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Catalogs and tags comic archives.",
+        "L1": "Windows desktop app.",
+        "L2": "Indexes CBZ and CBR for an external reader."
+      }
+    },
+    {
+      "repo": "pickoss-demo/page-viewer",
+      "stars": 0,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": [],
+      "conflicting_mentions": [],
+      "url": "https://github.com/pickoss-demo/page-viewer",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "A Windows comic book reader.",
+        "L1": "View CBZ and CBR on Windows.",
+        "L2": "Choose View → Two pages to display facing pages."
+      }
+    }
+  ],
+  "snapshot": "26f478f5d49ce2af513f"
+}

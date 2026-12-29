@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="304" viewBox="0 0 1240 304" role="img" aria-labelledby="title desc">
+  <title id="title">PickOSS</title>
+  <desc id="desc">Don't reinvent the wheel. Pick the right one.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1=".3" y2=".65">
+      <stop stop-color="#081d2c"/><stop offset=".63" stop-color="#0b2c40"/><stop offset="1" stop-color="#0d3f49"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.6" fill="#ade9df" opacity=".19"/>
+    </pattern>
+    <clipPath id="crop"><rect width="1240" height="304" rx="24"/></clipPath>
+    <path id="t" d="M0 -135v10"/>
+    <g id="marks"><use href="#t"/><use href="#t" transform="rotate(15)"/><use href="#t" transform="rotate(30)"/><use href="#t" transform="rotate(45)"/><use href="#t" transform="rotate(60)"/><use href="#t" transform="rotate(75)"/></g>
+  </defs>
+  <g clip-path="url(#crop)">
+    <rect width="1240" height="304" fill="url(#bg)"/>
+    <path fill="url(#dots)" d="M743 0h497v304H637z"/>
+    <g transform="translate(1004 152)" fill="none" stroke="#57dec3">
+      <g opacity=".28">
+        <circle r="215"/><circle r="178"/><circle r="150"/>
+        <path d="M-266 0h540M0 -210v430M-210 -210l420 420M-210 210l420-420" stroke-dasharray="3 7"/>
+      </g>
+      <g stroke-width="2" opacity=".62">
+        <use href="#marks"/><use href="#marks" transform="rotate(90)"/><use href="#marks" transform="rotate(180)"/><use href="#marks" transform="rotate(270)"/>
+      </g>
+      <circle cx="-178" r="6" fill="#56edbe"/>
+      <circle cx="106" cy="-106" r="7" fill="#ffc96a" stroke="none"/>
+      <circle cx="168" cy="55" r="5" fill="#56edbe"/>
+      <g transform="translate(-10 -10)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M54 54l51 51" stroke="#f5fafa" stroke-width="25"/>
+        <circle r="74" fill="#0b3043" stroke="#f5fafa"/>
+        <path d="M-34 0l23 23 47-49" stroke="#56edbe"/>
+      </g>
+    </g>
+    <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+      <text x="70" y="64" fill="#9dd7d6" font-size="18" letter-spacing="4" font-weight="600">OPEN SOURCE SELECTION</text>
+      <text x="64" y="173" font-size="112" font-weight="800" letter-spacing="-5" fill="#f5fafa">Pick<tspan fill="#56edbe">OSS</tspan></text>
+      <text x="70" y="242" font-size="31" font-weight="500" fill="#e0efef">Don't reinvent the wheel. Pick the right one.</text>
+    </g>
+  </g>
+</svg>
