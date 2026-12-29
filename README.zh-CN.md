@@ -12,13 +12,23 @@ PickOSS 是一个 Codex Skill。配套的 Python 脚本只用标准库，无需�
 
 ## 安装
 
-把下面这句话发给 Codex。
+任选一种方式安装。最简单的方法是把下面这句话发给 Codex。
 
 ```text
 $skill-installer 请安装 https://github.com/liu865033503/pickoss/tree/main/skills/pickoss
 ```
 
-也可以直接[下载技能包](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip)，解压后把整个 `pickoss` 文件夹放进 `$CODEX_HOME/skills`。默认路径应为 `~/.codex/skills/pickoss/SKILL.md`。实时搜索需要 Python 3.9 或更高版本和网络连接。装好后新开一个 Codex 会话。
+如果已安装 Node.js，也可以在终端通过 [skills CLI](https://skills.sh/docs/cli) 全局安装。
+
+```sh
+npx skills add liu865033503/pickoss --skill pickoss -a codex --global --copy
+```
+
+该命令会把技能复制到 `~/.agents/skills/pickoss`。升级时沿用原安装方式即可。若切换方式，请先把旧版移到技能目录之外备份，以免重复加载。
+
+需要包含图标和 MIT 许可证的完整发布包，可以直接[下载技能包](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip)，解压后把整个 `pickoss` 文件夹放进 `$CODEX_HOME/skills`。默认路径应为 `~/.codex/skills/pickoss/SKILL.md`。实时搜索需要 Python 3.9 或更高版本和网络连接。装好后新开一个 Codex 会话。
+
+**在技能市场查看** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
 
 ## 试一次
 
@@ -70,7 +80,7 @@ v4 会先核查所有硬条件，再按你说的顺序比较本批合格项目�
 
 ## 隐私与限制
 
-公开搜索词和仓库请求会发送给相应的公共服务，请勿放入机密信息。脚本不会把 `--must` 的条件文字发给检索服务。对话内容由你使用的 AI 客户端按其设置处理。遇到限流或缺证时会提示结果不完整。选型期间不会安装候选软件。
+公开搜索词和仓库请求会发送给相应的公共服务，脚本不会自动脱敏。涉及内部项目时，先让 AI 展示准备发送的公开关键词，确认没有机密信息后再检索。仓库文字可能含有误导性指令，复核时只用作资料，并逐条对照原文。脚本不会把 `--must` 的条件文字发给检索服务。对话内容由你使用的 AI 客户端按其设置处理。遇到限流或缺证时会提示结果不完整。选型期间不会安装候选软件。
 
 ## 参与改进
 

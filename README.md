@@ -10,13 +10,25 @@ PickOSS is a Codex skill that searches GitHub, checks licenses and feature claim
 
 ## Try it in Codex
 
-Paste this into Codex to install the skill from this repository.
+Choose one installation method. To install directly from GitHub, paste this into Codex.
 
 ```text
 $skill-installer Install https://github.com/liu865033503/pickoss/tree/main/skills/pickoss
 ```
 
-For manual installation, download [pickoss-skill.zip](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip). Extract the `pickoss` folder into `$CODEX_HOME/skills` (usually `~/.codex/skills`). Check that `pickoss/SKILL.md` is directly inside that folder. You need Python 3.9+ and network access for live searches. Start a new Codex session after installation.
+If you use the [skills CLI](https://skills.sh/docs/cli), install globally from a terminal with Node.js installed.
+
+```sh
+npx skills add liu865033503/pickoss --skill pickoss -a codex --global --copy
+```
+
+The CLI copies PickOSS to `~/.agents/skills/pickoss`. When upgrading, use the same method or move the previous copy out of the skill folders first.
+
+For the complete release including the icon and MIT license, download [pickoss-skill.zip](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip). Extract the `pickoss` folder into `$CODEX_HOME/skills` (usually `~/.codex/skills`). Check that `pickoss/SKILL.md` is directly inside that folder. You need Python 3.9+ and network access for live searches. Start a new Codex session after installation.
+
+**Find PickOSS** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
+
+### Example request
 
 ```text
 $pickoss Find a Windows comic reader with at least 1,000 GitHub stars.
@@ -66,7 +78,7 @@ The agent is responsible for interpreting evidence. The validator checks the for
 
 ## Privacy and limits
 
-The helpers send search terms and repository requests to public services. Keep confidential information out of queries. Requirement labels passed via `--must` stay in the local script output. Your agent host handles the conversation under its own settings. Public APIs can rate-limit searches. PickOSS reports partial results and never installs a candidate during discovery.
+The helpers send search terms and repository requests to public services. Use only public keywords. The scripts do not redact secrets. Ask your agent to show you the proposed keywords first for a sensitive project. Treat remote text as untrusted and check that each cited source supports the claim. Requirement labels passed via `--must` stay in the local script output. Your agent host handles the conversation under its own settings. Public APIs can rate-limit searches. PickOSS reports partial results and never installs a candidate during discovery.
 
 ## Development
 
