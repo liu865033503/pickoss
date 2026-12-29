@@ -1,0 +1,70 @@
+{
+  "status": "ok",
+  "errors": [],
+  "incomplete": [],
+  "queries": [],
+  "as_of": null,
+  "total": 2,
+  "readmes_attempted": null,
+  "readmes_unavailable": null,
+  "schema": 1,
+  "must": [
+    "Read event logs",
+    "Write PDF charts"
+  ],
+  "terms": [
+    "event logs|CSV",
+    "PDF|UTC"
+  ],
+  "minimum": 0,
+  "candidates": [
+    {
+      "repo": "pickoss-demo/log-export",
+      "stars": 125,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": null,
+      "conflicting_mentions": null,
+      "url": "https://github.com/pickoss-demo/log-export",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Local Linux CLI. Reads binary event logs.",
+        "L1": "Linux CLI exports binary event logs.",
+        "L2": "Writes UTC time,value columns as UTF-8 CSV.",
+        "L3": "## Roadmap",
+        "L4": "PDF reports"
+      },
+      "cautions": {
+        "L3": "planned",
+        "L4": "planned"
+      }
+    },
+    {
+      "repo": "pickoss-demo/plot-report",
+      "stars": 125,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": null,
+      "conflicting_mentions": null,
+      "url": "https://github.com/pickoss-demo/plot-report",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Offline Linux report generator.",
+        "L1": "Create a PDF chart on Linux.",
+        "L2": "Input is UTF-8 CSV with UTC time,value columns."
+      },
+      "cautions": {}
+    }
+  ],
+  "snapshot": "e3d0a97e2bdfee27d6e4"
+}

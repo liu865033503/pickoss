@@ -1,0 +1,69 @@
+{
+  "snapshot": "e3d0a97e2bdfee27d6e4",
+  "inventory": "Linux runner with a private working directory and a scheduler.",
+  "choice": "integrate",
+  "rationale": "The CSV contract matches. Keeping two existing CLIs costs less work than writing a new PDF renderer.",
+  "next_check": "Test one export with UTC midnight and empty inputs. Confirm whether upstream exposes a plug-in API.",
+  "routes": {
+    "reuse": {
+      "status": "blocked",
+      "why": "Neither of the two reviewed tools covers the whole job.",
+      "basis": "log-export L3-L4 only plans PDF. plot-report L2 accepts CSV, not binary logs."
+    },
+    "integrate": {
+      "status": "viable",
+      "why": "The exporter and renderer share a documented local CSV format.",
+      "parts": [
+        {
+          "repo": "pickoss-demo/log-export",
+          "role": "Decode the binary log",
+          "proof": [
+            "L1",
+            null
+          ],
+          "interface": "L2"
+        },
+        {
+          "repo": "pickoss-demo/plot-report",
+          "role": "Render charts",
+          "proof": [
+            null,
+            "L1"
+          ],
+          "interface": "L2"
+        }
+      ],
+      "handoff": "Pass a private UTF-8 CSV with UTC time,value columns. Stop on export errors and remove the temporary file.",
+      "platform": "Both tools have Linux CLIs.",
+      "privacy": "Local files only, restrict permissions.",
+      "license": "Both MIT, retain notices if redistributed.",
+      "maturity": "Release cadence not measured.",
+      "cost": "No hosted service. Allow disk space for CSV.",
+      "effort": "Wire two commands and test empty and malformed inputs.",
+      "maintenance": "Pin both versions and monitor their CSV contract.",
+      "risk": "Timestamp drift can move data to another day."
+    },
+    "adapt": {
+      "status": "unknown",
+      "why": "No verified extension point for the exporter."
+    },
+    "build": {
+      "status": "viable",
+      "why": "The documented file formats allow an independent implementation.",
+      "parts": [],
+      "work": "Implement a decoder and a PDF plotter with conformance tests.",
+      "design": {
+        "Read event logs": "https://spec.example.org/event-format",
+        "Write PDF charts": "https://spec.example.org/pdf-format"
+      },
+      "platform": "Target the existing Linux runner.",
+      "privacy": "Keep processing in memory.",
+      "license": "Use the team's own code and the permitted format specifications.",
+      "maturity": "New code needs reference files.",
+      "cost": "No service fees, larger testing budget.",
+      "effort": "Implement both formats and chart layout.",
+      "maintenance": "The team owns format upgrades.",
+      "risk": "Edge cases in binary parsing."
+    }
+  }
+}

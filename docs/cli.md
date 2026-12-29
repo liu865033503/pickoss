@@ -103,3 +103,31 @@ The catalog fails a requirement. A portable reader comes second to an offline re
 A README line marked `planned` cannot be used as proof. Find a released feature or a separate official source. A `check negation` warning means the surrounding scope needs attention. These are best-effort checks. Human or agent interpretation is still required.
 
 带 `planned` 的路线图片段不能作为功能已实现的证据。遇到否定提示时需核对限定的平台和版本。规则只能提示部分风险，仍需阅读上下文。
+
+<a id="decisions"></a>
+
+## 5. Implementation decisions · 开发路线选择
+
+For a build-versus-reuse request, the agent considers the current environment first. It compares complete products, integrations, adaptations and custom development. The optional local validator checks one shared evidence packet. It accepts the same schema 1 and 2 packets as the v4.0 review workflow.
+
+询问开发路线时，AI 先盘点当前环境，比较成品、组件组合、二次开发和自研。以下离线示例使用虚构项目和模拟来源，只演示如何核对路线。日常找工具不需要多跑这一步。
+
+```sh
+python3 skills/pickoss/scripts/decide.py examples/routes.json examples/routes-plan.json
+```
+
+Expected fields include `choice = integrate`, `status = partial` and `unresolved = ["adapt"]`. Each component supplies one requirement. The documented CSV interfaces match. Testing the two programs together is outstanding. Adaptation is uncertain because no extension point has been verified.
+
+示例首选组合集成。导出器和制图工具各自满足一项要求，两端的 CSV 约定一致。仍需联测跨日和空数据。上游扩展接口尚未核实，所以结果为部分确认。两项工具单独使用都无法完成整个流程。
+
+To start a real plan, substitute your search packet for the example and run the template command. Save the JSON in a private directory, fill in the assessments following the [decision guide](../skills/pickoss/references/decisions.md) and pass both files to the first command.
+
+```sh
+python3 skills/pickoss/scripts/decide.py examples/routes.json --template
+```
+
+实际使用时将示例换成自己的检索文件，填写模板中的现有能力、首选、取舍理由、下一项核查和四条路线。组件的证据按硬条件顺序填写，只覆盖一部分时，在其他位置填 `null`。组合方案需要分别给出每个组件的接口证据和衔接方法。二次开发需提供基础项目、扩展位置和改动范围。自研需说明为什么值得自己承担，以及每项能力的实现依据。`planned` 中列的是待开发项。
+
+The agent supplies the decision. The validator checks structure, coverage, references and uncertainty. It cannot read external links or guarantee a working integration. Exit 0 means a supported or partial choice. Exit 2 means a deferred choice (`pending`) or invalid input (`failed`).
+
+AI 负责判断，脚本核对结构、覆盖范围和引用，无法自行确认外部文档或实际兼容性。退出码 0 表示已有首选，需结合状态查看检索范围。退出码 2 表示暂缓决策或输入错误。检索失败、候选为空、其他方案仍缺证时，不能据此断定只能自研。

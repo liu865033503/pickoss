@@ -67,6 +67,16 @@ With ordered preferences, PickOSS checks every returned candidate before choosin
 
 [Run the offline comparison](docs/cli.md#compare) · [See the decisions](examples/preferences-answers.json)
 
+## Reuse, integrate, adapt or build?
+
+> “We already run scheduled jobs on Linux. How should we turn binary event logs into local PDF charts without uploading data?”
+
+A log exporter might support CSV while a plotting tool accepts it. PickOSS checks both ends of that handoff, including column names, encoding and time zone. It compares the pair with a complete product, extending one project and building from scratch. You get a preferred path when the evidence supports one, the work left to do, costs, maintenance risks and sources. A failed search leaves the decision open.
+
+[Run the offline decision example](docs/cli.md#decisions) · [Inspect the four routes](examples/routes-plan.json)
+
+Ordinary tool searches still return a shortlist. v4.0 review files work unchanged. When upgrading, replace the whole skill folder so the optional decision guide and script are installed together. To uninstall a manual copy, move that folder out of your skill directories and start a fresh session.
+
 ## How it works
 
 1. The agent separates hard requirements from preferences and writes short public queries.
