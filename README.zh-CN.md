@@ -28,7 +28,7 @@ npx skills add liu865033503/pickoss --skill pickoss -a codex --global --copy
 
 需要包含图标和 MIT 许可证的完整发布包，可以直接[下载技能包](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip)，解压后把整个 `pickoss` 文件夹放进 `$CODEX_HOME/skills`。默认路径应为 `~/.codex/skills/pickoss/SKILL.md`。实时搜索需要 Python 3.9 或更高版本和网络连接。装好后新开一个 Codex 会话。
 
-**在技能市场查看** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
+**在技能市场查看** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [Skillstore](https://skillstore.io/zh-hans/skills/liu865033503-pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
 
 ## 试一次
 

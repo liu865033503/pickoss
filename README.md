@@ -26,7 +26,7 @@ The CLI copies PickOSS to `~/.agents/skills/pickoss`. When upgrading, use the sa
 
 For the complete release including the icon and MIT license, download [pickoss-skill.zip](https://github.com/liu865033503/pickoss/releases/latest/download/pickoss-skill.zip). Extract the `pickoss` folder into `$CODEX_HOME/skills` (usually `~/.codex/skills`). Check that `pickoss/SKILL.md` is directly inside that folder. You need Python 3.9+ and network access for live searches. Start a new Codex session after installation.
 
-**Find PickOSS** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
+**Find PickOSS** · [skills.sh](https://skills.sh/liu865033503/pickoss/pickoss) · [Skillstore](https://skillstore.io/skills/liu865033503-pickoss) · [askill](https://askill.sh/skills/gh/liu865033503/pickoss/@pickoss) · [AgentSkill.sh](https://agentskill.sh/@liu865033503/pickoss)
 
 ### Example request
 
