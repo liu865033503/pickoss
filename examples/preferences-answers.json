@@ -1,0 +1,32 @@
+{
+  "snapshot": "1a80bd043db5d6a89bbb",
+  "checks": {
+    "pickoss-demo/catalog": {
+      "verdict": "fail",
+      "gap": "Requires a separate reader."
+    },
+    "pickoss-demo/view": {
+      "proof": [
+        "D",
+        "D"
+      ],
+      "why": "Can read the files on Windows.",
+      "preference_proof": [
+        null,
+        "L2"
+      ]
+    },
+    "pickoss-demo/read": {
+      "proof": [
+        "D",
+        "D"
+      ],
+      "why": "Offers offline reading on Windows after setup.",
+      "preference_proof": [
+        "L2",
+        null
+      ],
+      "setup": "Download the language pack first."
+    }
+  }
+}

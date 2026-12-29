@@ -26,7 +26,7 @@ class FetchError(Exception):
 def fetch(url, *, raw=False, wait=0, attempts=3):
     """Bound requests and rate-limit sleep. Never read or send user credentials."""
     req = request.Request(
-        url, headers={"User-Agent": "PickOSS/3.0", "Accept": "*/*" if raw else "application/json"}
+        url, headers={"User-Agent": "PickOSS/4.0", "Accept": "*/*" if raw else "application/json"}
     )
     for i in range(attempts):
         try:
@@ -262,7 +262,10 @@ def _topic(text, anchors):
     return max(
         (
             sum(
-                w in tokens or w + "s" in tokens or (w.endswith("s") and w[:-1] in tokens)
+                w in tokens
+                or w + "s" in tokens
+                or (w.endswith("s") and w[:-1] in tokens)
+                or (re.search(r"[一-鿿ぁ-ヿ가-힣]", w) is not None and w in text)
                 for w in phrase
             )
             / len(phrase)
@@ -297,7 +300,16 @@ def _together(text, patterns, span=220):
 
 
 def rank_pool(
-    routes, *, minimum=0, groups=(), kind="app", depth=12, loader=readme, focus="", reserve=8
+    routes,
+    *,
+    minimum=0,
+    groups=(),
+    kind="app",
+    depth=12,
+    loader=readme,
+    focus="",
+    reserve=8,
+    broaden=False,
 ):
     """Evaluate product identity, then evidence. Never infer that a missing mention is a failure."""
     pool = collect(routes, minimum)
@@ -375,7 +387,9 @@ def rank_pool(
                 form = "unseen"
                 relevance -= 4 if kind == "app" else 12
                 signs.append("delivery form unconfirmed")
-        if kind not in ("any", "skill") and COLLECTION.search(lead):
+        if kind not in ("any", "skill") and (
+            COLLECTION.search(lead) or re.search(r"^(?:awesome|best of|curated) ", name)
+        ):
             relevance -= 62
             signs.append("possible directory")
         if (
@@ -420,7 +434,17 @@ def rank_pool(
                 relevance += 6
         ranks = list(r["positions"].values())
         relevance += min(6, (len(ranks) - 1) * 2) + 10 / math.sqrt(min(direct or ranks))
-        relevance += min(4, math.log10(r["stars"] + 1))
+        # Reward corroboration across independent searches, with a bounded popularity
+        # bonus for on-topic products only. A lone README mention is weak evidence.
+        if (
+            broaden
+            and direct
+            and (identity in ("intro", "topics", "description") or topical >= 0.65)
+        ):
+            relevance += 4 * min(2, len(direct) - 1)
+            relevance += min(15, 3 * math.log10(1 + r["stars"]))
+        else:
+            relevance += min(4, math.log10(r["stars"] + 1))
         r.update(
             focus_evidence=identity,
             kind_evidence=form,
@@ -479,8 +503,10 @@ def search(a):
     errors = []
     incomplete = []
     wait = a.wait
+    broaden = getattr(a, "broaden", False)
+    page_size = max(30, a.page_size) if broaden else a.page_size
     for q in routes_for(a.query, a.min_stars, a.expand):
-        url = API + "/search/repositories?" + parse.urlencode(dict(q=q, per_page=a.page_size))
+        url = API + "/search/repositories?" + parse.urlencode(dict(q=q, per_page=page_size))
         start = time.monotonic()
         try:
             d = fetch(url, wait=wait)
@@ -511,6 +537,7 @@ def search(a):
         depth=a.depth,
         focus=getattr(a, "focus", ""),
         reserve=getattr(a, "reserve", 8),
+        broaden=broaden,
     )
     result = dict(
         status=("failed" if not routes else "partial") if errors or incomplete else "ok",
@@ -526,7 +553,15 @@ def search(a):
         from review import packet
 
         result["as_of"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        return packet(result, a.must, a.term, a.min_stars, load)
+        return packet(
+            result,
+            a.must,
+            a.term,
+            a.min_stars,
+            load,
+            preferences=getattr(a, "prefer", ()),
+            preference_terms=getattr(a, "prefer_term", ()),
+        )
     return result
 
 
@@ -549,6 +584,7 @@ def inspect_one(n, groups):
             readme_available=True,
             readme_url="https://github.com/" + n + "#readme",
             readme_hints=hints(body, groups),
+            releases_url="https://github.com/" + n + "/releases",
             release_note="unverified; check https://github.com/" + n + "/releases",
         )
     body, status = readme(r["repo"])
@@ -571,6 +607,7 @@ def inspect_one(n, groups):
             )
         )
     except FetchError as e:
+        r["releases_url"] = r["url"] + "/releases"
         r["release_note"] = "no published non-prerelease found" if e.code == 404 else str(e)
     return r
 
@@ -625,6 +662,18 @@ def main():
         default=[],
         help="local requirement label per --term; enables review packet",
     )
+    s.add_argument(
+        "--prefer",
+        action="append",
+        default=[],
+        help="Local preference, highest priority first. Requires --must and compares all returned candidates.",
+    )
+    s.add_argument(
+        "--prefer-term",
+        action="append",
+        default=[],
+        help="Local README synonyms for each --prefer, in matching order. Does not change retrieval.",
+    )
     s.add_argument("--min-stars", type=int, default=0)
     s.add_argument(
         "--kind", choices=("app", "any", "skill", "mcp", "server", "cli", "library"), default="app"
@@ -637,6 +686,11 @@ def main():
         "--expand", action="store_true", help="search name/description and README separately"
     )
     s.add_argument("--depth", type=int, default=12, help="READMEs to scan, 0 to 24")
+    s.add_argument(
+        "--broaden",
+        action="store_true",
+        help="Use at least 30 results per route and favor relevant projects found by multiple queries. Use as a follow-up search.",
+    )
     s.add_argument("--page-size", type=int, default=15)
     s.add_argument("--wait", type=int, default=65, help="maximum rate-limit wait budget in seconds")
     c = sub.add_parser("catalog", help="Search the skills.sh or MCP registry")
@@ -678,10 +732,16 @@ def main():
         )
     ):
         p.error("provide one distinct nonempty --must per --term")
+    if a.cmd == "search" and a.prefer_term and len(a.prefer_term) != len(a.prefer):
+        p.error("supply one --prefer-term per --prefer, or omit all --prefer-term options")
+    if a.cmd == "search" and a.prefer:
+        labels = [compact(x) for x in a.prefer + a.must]
+        if not a.must or not all(labels) or len(set(labels)) != len(labels):
+            p.error("--prefer needs --must and distinct nonempty preferences and requirements")
     if a.cmd == "inspect" and len(a.repos) > 8:
         p.error("inspect at most 8 repositories")
     try:
-        for group in getattr(a, "term", []):
+        for group in getattr(a, "term", []) + getattr(a, "prefer_term", []):
             pattern(group)
         if a.cmd == "search":
             out = search(a)

@@ -47,6 +47,14 @@ python3 skills/pickoss/scripts/review.py examples/packet.json examples/answers.j
 
 The [fictional example](examples/packet.json) pairs two candidates with [prewritten review decisions](examples/answers.json). The first candidate only catalogs files. The second is a reader. The output includes one gap and one result at original rank 2. This demonstrates validation and replacement without a network call.
 
+## Choose by priority
+
+> “I need a Windows CBZ reader. Offline reading matters most, then portability.”
+
+With ordered preferences, PickOSS checks every returned candidate before choosing. A portable project without confirmed offline support can remain an alternative. If a setup step is needed, it travels with the recommendation. Results distinguish insufficient evidence from a reviewed set where every candidate failed.
+
+[Run the offline comparison](docs/cli.md#compare) · [See the decisions](examples/preferences-answers.json)
+
 ## How it works
 
 1. The agent separates hard requirements from preferences and writes short public queries.

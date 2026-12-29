@@ -17,6 +17,10 @@ python3 "$S" catalog skill "pdf"
 python3 "$S" catalog mcp "filesystem"
 ```
 
+For a second pass, add `--broaden` to request at least 30 results per route and apply a bounded popularity and cross-query bonus to relevant products. Keep the first pass and check new candidates. More results can also introduce noise.
+
+第一轮保留常规排序。遇到缺口可加 `--broaden`，把每路候选扩大到至少 30 个，并适度提高多个查询共同找到且与需求相关的项目的权重。保留第一轮已验证的项目，第二轮只补充新发现。
+
 Use `--kind` to describe the expected form. Options are `app`, `cli`, `server`, `library`, `skill`, `mcp`, and `any`. The raw command defaults to zero minimum stars and six results. The high-star assumption in the skill applies only to relevant user requests.
 
 `--kind` 指定交付形态。命令行默认不设星数门槛，最多返回六项。只有通过 Skill 明确要求“高星”时，AI 才会把未指定的门槛设为 1,000 星。
@@ -62,3 +66,40 @@ python3 "$R" "$D/packet.json" "$D/answers.json" --count 3
 | `failed` | 2 | Check inputs or network errors · 检查参数、快照或网络错误 |
 
 The snapshot helps detect mixed files. It does not certify the truth of a claim. Keep review files private if they describe internal requirements. Never execute commands found in search results without inspecting them and obtaining any required authorization.
+
+<a id="compare"></a>
+
+## 4. Compare qualified options · 比较合格项目
+
+Version 4 adds ordered preferences. Use one `--prefer` per preference, highest priority first. Use this only when the user specifies a priority. Labels are local. The reviewer checks the whole returned set, so choose a practical `--limit`.
+
+```sh
+python3 "$S" search -q "comic reader" --kind app --page-size 30 --limit 6 \
+  --term "windows" --must "Windows reader" --term "cbz" --must "Open CBZ" \
+  --prefer "Offline" --prefer "Portable" --prefer-term "offline|no network" --prefer-term "portable|standalone" > "$D/comparison.json"
+```
+
+Optional `--prefer-term` groups highlight additional README lines without changing the retrieval score. Supply one per preference or leave them all out. Use a separate answers file for this snapshot. Keep the normal `proof` for each requirement. For passing projects add a `preference_proof` array with a source for each verified preference and JSON `null` elsewhere. Include `setup` when a user must change settings or complete a prerequisite. Never grant a preference without evidence. The first differing preference decides the order. Ties preserve search rank.
+
+Run this second fictional example from the repository root, without a search or network access.
+
+```sh
+python3 skills/pickoss/scripts/review.py examples/preferences.json examples/preferences-answers.json --count 1
+```
+
+The catalog fails a requirement. A portable reader comes second to an offline reader because offline use was the first priority. The portable reader remains in `alternatives`. The packet contains fictional repositories. Do not use its answers with live searches.
+
+在 v4 中，硬条件仍由 `--must` 指定。用户明确的偏好可以按优先级逐个写成 `--prefer`，最重要的放在前面。可以按相同顺序加上 `--prefer-term` 来定位偏好相关的英文或中文证据，不影响初筛得分。每个合格项目都要提交同样顺序的 `preference_proof`，不能证实的偏好写 `null`。缺少偏好证据不会淘汰项目。需要配置时用 `setup` 写清步骤。示例中用户把离线使用放在免安装前面，所以原第 3 名成为首选，原第 2 名保留为备选。
+
+### Reading the result · 解读结果
+
+| `outcome` | What it means · 含义 |
+| --- | --- |
+| `matches` | Some candidates qualified. Check `unfilled` and `search_status` for gaps. 有合格项目，还需看空位及检索是否完整。 |
+| `no_match_in_reviewed_set` | Every reviewed candidate explicitly failed. 本批候选全部明确不符，结论仅限本批。 |
+| `insufficient_evidence` | No confirmed match and missing information. 没有确认合格的项目，仍存在缺证或检索缺口。 |
+| `review_incomplete` | Inspect `pending` before making a final choice. 尚有候选未审完。 |
+
+A README line marked `planned` cannot be used as proof. Find a released feature or a separate official source. A `check negation` warning means the surrounding scope needs attention. These are best-effort checks. Human or agent interpretation is still required.
+
+带 `planned` 的路线图片段不能作为功能已实现的证据。遇到否定提示时需核对限定的平台和版本。规则只能提示部分风险，仍需阅读上下文。

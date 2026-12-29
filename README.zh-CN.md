@@ -51,6 +51,14 @@ python3 skills/pickoss/scripts/review.py examples/packet.json examples/answers.j
 
 示例使用[虚构的候选项目](examples/packet.json)和[预先写好的复核结果](examples/answers.json)。第一项只能管理漫画文件，第二项满足阅读要求。结果中的 `gaps` 会保留第一项的淘汰原因，`results` 列出从原第 2 名递补的阅读器。全程无需联网。
 
+## 按你的优先级选
+
+> “我想在 Windows 上看 CBZ 漫画，最希望能离线，其次是免安装。”
+
+v4 会先核查所有硬条件，再按你说的顺序比较本批合格项目。需要预先下载资源的工具会说明设置步骤。只证实了免安装、没证实能离线的工具可以留作备选。没选出项目时，结果会区分“本批全部不符”和“资料还不够”。
+
+[运行离线对比示例](docs/cli.md#compare) · [查看示例判断](examples/preferences-answers.json)
+
 ## 工作原理
 
 1. AI 区分硬性要求和偏好，再把需求转成几组适合公开搜索的短词。

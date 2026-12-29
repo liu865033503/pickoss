@@ -64,6 +64,36 @@ def excerpts(body, groups):
     return {f"L{no}": lines[no - 1].strip()[:500] for no in sorted(select | context)}
 
 
+PLANS = re.compile(
+    r"^(?:#{1,6}\s*)?(?:roadmap|planned features|future plans|coming soon|未来计划|开发计划|路线图)(?:$|[ :：])",
+    re.I,
+)
+
+
+def cautions(body, evidence):
+    """Mark proposals and negative mentions, keeping the original source line IDs."""
+    import pickoss as scout
+
+    warnings = {}
+    section = 0
+    for number, raw in enumerate(body[:240000].splitlines(), 1):
+        line = raw.strip()
+        header = re.match(r"^(#{1,6})\s", line)
+        if header:
+            if len(header[1]) <= section:
+                section = 0
+            if not section and PLANS.match(line):
+                section = len(header[1])
+        ref = f"L{number}"
+        if ref not in evidence:
+            continue
+        if section or re.match(r"^[-*] \[ \]", line):
+            warnings[ref] = "planned"
+        elif scout.NEG.search(line):
+            warnings[ref] = "check negation"
+    return warnings
+
+
 def fingerprint(obj):
     body = {k: v for k, v in obj.items() if k != "snapshot"}
     return hashlib.sha256(
@@ -71,7 +101,7 @@ def fingerprint(obj):
     ).hexdigest()[:20]
 
 
-def packet(search, must, groups, minimum, loader):
+def packet(search, must, groups, minimum, loader, *, preferences=(), preference_terms=()):
     import pickoss as scout
 
     if not must or any(not m.strip() for m in must) or len(must) != len(groups):
@@ -92,6 +122,14 @@ def packet(search, must, groups, minimum, loader):
         )
     }
     obj.update(schema=1, must=must, terms=groups, minimum=minimum, candidates=[])
+    if preference_terms and len(preference_terms) != len(preferences):
+        raise ValueError("supply one synonym group per preference")
+    hints = list(preference_terms or preferences)
+    if preferences:
+        labels = [scout.compact(x) for x in [*must, *preferences]]
+        if not all(labels) or len(set(labels)) != len(labels):
+            raise ValueError("preferences and requirements must be distinct and nonempty")
+        obj.update(schema=2, preferences=list(preferences), preference_terms=hints)
     rows = search["results"]
     names = [r["repo"] for r in rows]
     if any(not scout.valid(n) for n in names) or len({n.lower() for n in names}) != len(names):
@@ -117,8 +155,9 @@ def packet(search, must, groups, minimum, loader):
                 file=status if body else None,
                 readme_status=status,
                 needs_license_check=not known(c["license"]),
-                evidence={"D": r.get("description", ""), **excerpts(body, groups)},
+                evidence={"D": r.get("description", ""), **excerpts(body, [*groups, *hints])},
             )
+            c["cautions"] = cautions(body, c["evidence"])
             obj["candidates"].append(c)
     obj["snapshot"] = fingerprint(obj)
     return obj
@@ -138,15 +177,35 @@ def eligible(c, minimum):
         return "archived, disabled or state unverified"
 
 
+def reference(c, label, key):
+    if url(key):
+        return dict(must=label, url=key)
+    if not isinstance(key, str) or not c["evidence"].get(key, "").strip():
+        raise ValueError(f"{c['repo']}: invalid or empty reference {key!r}")
+    warning = c.get("cautions", {}).get(key)
+    if warning == "planned":
+        raise ValueError(f"{c['repo']}: roadmap claim {key} requires an independent source")
+    src = c["url"]
+    if key != "D":
+        src += "/blob/" + (c.get("branch") or "HEAD") + "/" + c["file"] + "#" + key
+    ref = dict(must=label, source=key, url=src, excerpt=c["evidence"][key])
+    if warning:
+        ref["caution"] = warning
+    return ref
+
+
 def review(obj, answers, count=3):
     if (
-        obj.get("schema") != 1
+        obj.get("schema") not in (1, 2)
         or fingerprint(obj) != obj.get("snapshot")
         or obj["snapshot"] != answers.get("snapshot")
     ):
         raise ValueError("changed packet or wrong snapshot")
     if obj["status"] not in ("ok", "partial") or not obj["must"] or not 1 <= count <= 30:
         raise ValueError("invalid search status, requirements or target size")
+    preferences = obj.get("preferences", [])
+    if bool(preferences) != (obj["schema"] == 2) or not isinstance(preferences, list):
+        raise ValueError("preference schema mismatch")
     checks = answers["checks"]
     rows = obj["candidates"]
     if not isinstance(checks, dict) or set(checks) - {r["repo"] for r in rows}:
@@ -155,7 +214,7 @@ def review(obj, answers, count=3):
     for i, c in enumerate(rows, 1):
         n = c["repo"]
         item = dict(rank=i, repo=n, url=c["url"], stars=c["stars"], license=c["license"])
-        if len(selected) >= count:
+        if len(selected) >= count and not preferences:
             break
         blocked = eligible(c, obj["minimum"])
         if blocked:
@@ -177,7 +236,15 @@ def review(obj, answers, count=3):
                 raise ValueError(f"{n}: provide verdict unknown/fail and specific gap only")
             gaps.append(dict(item, gap=d["gap"], verdict=d["verdict"]))
             continue
-        if set(d) - {"proof", "why", "license_url", "spdx", "license_check"}:
+        if set(d) - {
+            "proof",
+            "why",
+            "license_url",
+            "spdx",
+            "license_check",
+            "preference_proof",
+            "setup",
+        }:
             raise ValueError(f"{n}: unexpected fields in positive review")
         proof = d.get("proof")
         if (
@@ -201,18 +268,28 @@ def review(obj, answers, count=3):
             item.update(
                 license=spdx, license_url=d["license_url"], license_check=d.get("license_check")
             )
-        refs = []
-        for must, key in zip(obj["must"], proof):
-            if url(key):
-                refs.append(dict(must=must, url=key))
-            elif isinstance(key, str) and c["evidence"].get(key, "").strip():
-                src = c["url"]
-                if key != "D":
-                    src += "/blob/" + (c.get("branch") or "HEAD") + "/" + c["file"] + "#" + key
-                refs.append(dict(must=must, source=key, url=src, excerpt=c["evidence"][key]))
-            else:
-                raise ValueError(f"{n}: invalid or empty reference {key!r}")
+        refs = [reference(c, m, k) for m, k in zip(obj["must"], proof)]
+        if "setup" in d:
+            if not isinstance(d["setup"], str) or not d["setup"].strip():
+                raise ValueError(f"{n}: describe the required setup")
+            item["setup"] = d["setup"]
+        if preferences or "preference_proof" in d:
+            extra = d.get("preference_proof")
+            if not preferences or not isinstance(extra, list) or len(extra) != len(preferences):
+                raise ValueError(f"{n}: use one source or null per preference")
+            details = []
+            for label, key in zip(preferences, extra):
+                ref = reference(c, label, key) if key is not None else {}
+                ref.pop("must", None)
+                details.append(dict(preference=label, verified=key is not None, **ref))
+            item["preferences"] = details
         selected.append(dict(item, why=d["why"], evidence=refs))
+    if preferences:
+        # Lexicographic order models the user's explicitly ordered priorities.
+        # A tie retains original discovery order. Unverified preferences never disqualify.
+        selected.sort(key=lambda x: tuple(not r["verified"] for r in x["preferences"]))
+    alternatives = selected[count:]
+    selected = selected[:count]
     status = (
         "pending"
         if pending
@@ -220,8 +297,18 @@ def review(obj, answers, count=3):
         if obj["status"] == "partial" or len(selected) < count
         else "ok"
     )
+    if pending:
+        outcome = "review_incomplete"
+    elif selected:
+        outcome = "matches"
+    elif not rows or obj["status"] == "partial" or any(d["verdict"] != "fail" for d in gaps):
+        outcome = "insufficient_evidence"
+    else:
+        outcome = "no_match_in_reviewed_set"
     return dict(
         status=status,
+        outcome=outcome,
+        alternatives=alternatives,
         search_status=obj["status"],
         snapshot=obj["snapshot"],
         as_of=obj["as_of"],

@@ -1,0 +1,90 @@
+{
+  "status": "ok",
+  "errors": [],
+  "incomplete": [],
+  "queries": [],
+  "as_of": null,
+  "total": 3,
+  "readmes_attempted": 3,
+  "readmes_unavailable": 0,
+  "schema": 2,
+  "must": [
+    "Windows reader",
+    "Open CBZ"
+  ],
+  "terms": [
+    "Windows",
+    "CBZ"
+  ],
+  "minimum": 0,
+  "candidates": [
+    {
+      "repo": "pickoss-demo/catalog",
+      "stars": 0,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": [],
+      "conflicting_mentions": [],
+      "url": "https://github.com/pickoss-demo/catalog",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Windows comic catalog.",
+        "L1": "Windows comic catalog.",
+        "L2": "Opens CBZ files in a separate reader."
+      },
+      "cautions": {}
+    },
+    {
+      "repo": "pickoss-demo/view",
+      "stars": 0,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": [],
+      "conflicting_mentions": [],
+      "url": "https://github.com/pickoss-demo/view",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Windows reader for CBZ files.",
+        "L1": "Windows reader for CBZ files.",
+        "L2": "Portable build available."
+      },
+      "cautions": {}
+    },
+    {
+      "repo": "pickoss-demo/read",
+      "stars": 0,
+      "archived": false,
+      "disabled": false,
+      "license": "MIT",
+      "branch": "main",
+      "pushed_at": null,
+      "review_flags": [],
+      "conflicting_mentions": [],
+      "url": "https://github.com/pickoss-demo/read",
+      "file": "README.md",
+      "readme_status": "README.md",
+      "needs_license_check": false,
+      "evidence": {
+        "D": "Windows reader for CBZ files.",
+        "L1": "Windows reader for CBZ files.",
+        "L2": "Use offline after downloading the language pack."
+      },
+      "cautions": {}
+    }
+  ],
+  "preferences": [
+    "Offline",
+    "Portable"
+  ],
+  "snapshot": "1a80bd043db5d6a89bbb"
+}
